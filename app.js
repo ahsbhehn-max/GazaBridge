@@ -1,4 +1,5 @@
-const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const clean = v => v.replace(/[^!-~]/g, "");
+const db = supabase.createClient(clean(SUPABASE_URL), clean(SUPABASE_KEY));
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const media = p => db.storage.from("media").getPublicUrl(p).data.publicUrl;
