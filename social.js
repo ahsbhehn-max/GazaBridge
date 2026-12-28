@@ -7,10 +7,10 @@ async function feed(box,author){
  const [pr,lk,cm]=await Promise.all(["profiles","likes","comments"].map(async n=>ok(await db.from(n).select())));
  const P=id=>pr.find(p=>p.id==id);
  $(box).innerHTML=all.filter(x=>!author||x.author==author).map(x=>{const L=lk.filter(l=>l.post==x.id), mine=user&&L.some(l=>l.author==user.id);
-  return `<article class="box">${who(P(x.author))}<p>${esc(x.body)}</p>${x.photo?`<img src="${esc(media(x.photo))}" alt="">`:""}
-  <div class="row"><button class="${mine?"":"ghost"}" data-like="${x.id}" data-mine="${mine?1:""}">♥ ${L.length}</button>${user&&(admin||user.id==x.author)?`<button class="ghost" data-del="${x.id}">حذف</button>`:""}</div>
-  ${cm.filter(c=>c.post==x.id).map(c=>`<p><b>${esc(P(c.author)?.name)}</b>: ${esc(c.body)}</p>`).join("")}
-  <form data-c="${x.id}"><input name="body" placeholder="اكتب تعليقاً" required maxlength="499"></form></article>`}).join("")||`<p class="box">لا توجد منشورات بعد.</p>`;
+  return `<article class="box">${who(P(x.author))}<p class="tr">${esc(x.body)}</p>${x.photo?`<img src="${esc(media(x.photo))}" alt="">`:""}
+  <div class="row">${user&&(admin||user.id==x.author)?`<button class="ghost" data-del="${x.id}">حذف</button>`:""}</div>
+  ${cm.filter(c=>c.post==x.id).map(c=>`<p><b>${esc(P(c.author)?.name)}</b>: <span class="tr">${esc(c.body)}</span></p>`).join("")}
+  <form data-c="${x.id}"><div class="compose"><button type="button" class="${mine?"":"ghost"}" data-like="${x.id}" data-mine="${mine?1:""}">♥ ${L.length}</button><input name="body" placeholder="اكتب تعليقاً" required maxlength="499"><button>➤</button></div></form></article>`}).join("")||`<p class="box">لا توجد منشورات بعد.</p>`;
  const need=()=>user||(location.hash="login",false), redo=()=>feed(box,author);
  document.querySelectorAll("[data-like]").forEach(b=>b.onclick=async()=>{if(!need())return;const q=db.from("likes");ok(await(b.dataset.mine?q.delete().eq("post",b.dataset.like).eq("author",user.id):q.insert({post:+b.dataset.like})));redo()});
  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{ok(await db.from("feed").delete().eq("id",b.dataset.del));redo()});
@@ -22,8 +22,8 @@ home=async function(){
  const fs=ok(await db.from("families").select().eq("status","approved").order("pinned",{ascending:false}));
  $("app").innerHTML=`<div class="feed"><input id="q" placeholder="🔍 ابحث عن عائلة">
  <div class="strip">${fs.map(f=>`<a class="story" href="#f-${f.id}" data-n="${esc(f.name+" "+f.tags)}">${f.photo?`<img src="${esc(media(f.photo))}" alt="">`:""}<em>${f.pinned?"★":"🌿"}</em><span>${esc(f.name)}<br>${esc(f.tags)}</span></a>`).join("")}</div>
- ${post?`<form class="box" id="np"><div class="compose"><label title="إرفاق ملف">📎<input name="photo" type="file" accept="image/*" onchange="this.parentNode.classList.toggle('has',!!this.value)"></label><textarea name="body" rows="1" placeholder="احكيلنا حكاية من يومك 🌿" required></textarea><button>نشر</button></div></form>`:user?"":`<div class="box"><h3>${t("title")}</h3><div class="row"><a class="btn" href="#login">أنشئ حسابك</a><a class="btn ghost" href="#join">${t("join")}</a></div></div>`}
- <div class="row"><a class="btn ghost" href="#s-diary">📖 يوميات</a><a class="btn ghost" href="#s-ask">💬 اسأل غزة</a><a class="btn ghost" href="#s-success">🌟 قصص النجاح</a><a class="btn ghost" href="#about">🛡️ كيف نتأكد</a><a class="btn ghost" href="#us">🤝 من نحن</a><a class="btn ghost" href="#faq">❓ أسئلة شائعة</a></div><div id="fd"></div></div>`;
+ ${post?`<form class="box" id="np"><div class="compose"><label title="إرفاق ملف">📎<input name="photo" type="file" accept="image/*" onchange="this.parentNode.classList.toggle('has',!!this.value)"></label><textarea name="body" rows="1" placeholder="احكيلنا حكاية من يومك" required></textarea><button>نشر</button></div></form>`:user?"":`<div class="box"><h3>${t("title")}</h3><div class="row"><a class="btn" href="#signup">أنشئ حسابك</a><a class="btn ghost" href="#join">${t("join")}</a></div></div>`}
+ <div id="fd"></div></div>`;
  $("q").oninput=e=>document.querySelectorAll(".story").forEach(a=>a.style.display=a.dataset.n.includes(e.target.value)?"":"none");
  if(post) $("np").onsubmit=async e=>{e.preventDefault();const d=new FormData(e.target);ok(await db.from("feed").insert({body:d.get("body"),photo:await upload(d.get("photo"))}));route()};
  await feed("fd");
@@ -51,4 +51,4 @@ extra=async function(h){
  if(h.startsWith("u-")){await profile(h.slice(2));return true}
  return false;
 };
-onhashchange=route; route();
+

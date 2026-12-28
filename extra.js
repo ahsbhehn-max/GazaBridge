@@ -20,7 +20,7 @@ async function section(k){
  const all=ok(await db.from("posts").select()), list=all.filter(p=>p.kind==k&&(p.approved||admin));
  const form=(kind,parent,l)=>user?`<form class="pf" data-k="${kind}" data-p="${parent||""}"><input name="name" placeholder="الاسم" required><textarea name="body" placeholder="${l}" required></textarea><button>إرسال للمراجعة</button></form>`:"";
  const ap=p=>admin&&!p.approved?`<button data-ok="${p.id}">موافقة</button>`:"";
- $("app").innerHTML=`<h2>${S[k]}</h2>${list.map(p=>`<div class="box"><b>${esc(p.name)}</b><p>${esc(p.body)}</p>${ap(p)}${k=="ask"?all.filter(a=>a.parent==p.id&&(a.approved||admin)).map(a=>`<p>↩ <b>${esc(a.name)}</b>: ${esc(a.body)} ${ap(a)}</p>`).join("")+form("answer",p.id,"جواب (للعائلات)"):""}</div>`).join("")||"<p>لا يوجد شيء بعد.</p>"}
+ $("app").innerHTML=`<h2>${S[k]}</h2>${list.map(p=>`<div class="box"><b>${esc(p.name)}</b><p class="tr">${esc(p.body)}</p>${ap(p)}${k=="ask"?all.filter(a=>a.parent==p.id&&(a.approved||admin)).map(a=>`<p>↩ <b>${esc(a.name)}</b>: ${esc(a.body)} ${ap(a)}</p>`).join("")+form("answer",p.id,"جواب (للعائلات)"):""}</div>`).join("")||"<p>لا يوجد شيء بعد.</p>"}
  ${k!="success"||admin?form(k,null,"اكتب هنا"):""}${user?"":`<a class="btn" href="#login">سجّل الدخول للمشاركة</a>`}`;
  document.querySelectorAll(".pf").forEach(f=>f.onsubmit=async e=>{e.preventDefault();ok(await db.from("posts").insert({...Object.fromEntries(new FormData(f)),kind:f.dataset.k,parent:f.dataset.p||null}));f.reset();say("وصلت، ستظهر بعد الموافقة")});
  document.querySelectorAll("[data-ok]").forEach(b=>b.onclick=async()=>{ok(await db.from("posts").update({approved:true}).eq("id",b.dataset.ok));route()});

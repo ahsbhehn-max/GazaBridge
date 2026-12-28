@@ -3,7 +3,7 @@ const db = supabase.createClient(clean(SUPABASE_URL), clean(SUPABASE_KEY));
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const media = p => db.storage.from("media").getPublicUrl(p).data.publicUrl;
-let lang = (()=>{try{return localStorage.getItem("lang")}catch(e){}})() || "ar", user, admin;
+let lang = (()=>{try{return localStorage.getItem("lang")}catch(e){}})() || (d=>["ar","en","fr","it","de"].includes(d)?d:"en")(String(navigator.language||"").slice(0,2)), user, admin;
 const T = {
  ar:{title:"قصص من غزة، بصوت أصحابها",join:"سجّل عائلتك",login:"دخول",out:"خروج",adm:"التحكم",copy:"نسخ",camp:"رابط الحملة",report:"إبلاغ",share:"نسخ رابط الصفحة",net:"الشبكة",support:"دعم الموقع (ليس للعائلات)",empty:"لا توجد عائلات منشورة بعد."},
  en:{title:"Stories from Gaza, in their own voices",join:"Register your family",login:"Sign in",out:"Sign out",adm:"Admin",copy:"Copy",camp:"Campaign",report:"Report",share:"Copy page link",net:"Network",support:"Support this website (not the families)",empty:"No families published yet."}
@@ -24,7 +24,7 @@ async function route(){
  $("lg").onchange=e=>{lang=e.target.value;try{localStorage.setItem("lang",lang)}catch(x){};route()};
  if(user) $("out").onclick=async()=>{await db.auth.signOut();location.hash="";route()};
  const s = ok(await db.from("settings").select().single());
- $("foot").innerHTML=(s.phone||s.wallet||s.link)?`<b>${t("support")}</b><p>${esc(s.phone)}</p><code>${esc(s.wallet)}</code>${s.link.startsWith("https://")?`<a href="${esc(s.link)}" target="_blank" rel="noopener">${esc(s.link)}</a>`:""}`:"";
+ $("foot").innerHTML="";
  const h=location.hash.slice(1);
  if(h.startsWith("f-")) return family(h.slice(2));
  if(await extra(h)) return;
@@ -50,7 +50,7 @@ async function family(id){
  const m=(p,tag)=>p?`<${tag} controls src="${esc(media(p))}"></${tag}>`:"";
  $("app").innerHTML=`<h2>${esc(f.name)}</h2><span class="tag">${esc(f.tags)}</span>
  ${f.photo?`<img src="${esc(media(f.photo))}" alt="">`:""}${m(f.audio,"audio")}${m(f.video,"video")}
- <p class="box">${esc(f.story)}</p>${f.needs?`<div class="box"><h3>احتياجاتنا الآن</h3><p>${esc(f.needs)}</p></div>`:""}<a href="https://translate.google.com/?sl=ar&tl=${lang=="ar"?"en":lang}&text=${encodeURIComponent(f.story.slice(0,1500))}" target="_blank" rel="noopener">🌐 ترجم القصة</a><br><small>آخر تحديث: ${esc((f.created_at||"").slice(0,10))}</small>
+ <p class="box tr">${esc(f.story)}</p>${f.needs?`<div class="box"><h3>احتياجاتنا الآن</h3><p>${esc(f.needs)}</p></div>`:""}<small>آخر تحديث: ${esc((f.created_at||"").slice(0,10))}</small>
  ${f.wallet?`<div class="box"><h3>USDT</h3><p>${t("net")}: ${esc(f.network)}</p><code>${esc(f.wallet)}</code><button id="cw">${t("copy")}</button></div>`:""}
  <div class="row">${link(f.campaign,t("camp"))}${link(f.paypal,"PayPal")}<button class="ghost" id="sh">${t("share")}</button><button class="ghost" id="rp">${t("report")}</button><button id="ct">طلب تواصل</button>${user?.id==f.owner?`<button id="iv">ادعُ داعماً</button>`:""}</div><form id="rf" hidden><textarea name="reason" required maxlength="900"></textarea><button>${t("report")}</button></form>`;
  if($("iv")) $("iv").onclick=()=>navigator.share?navigator.share({title:f.name,url:location.href}).catch(()=>{}):copy(location.href);
