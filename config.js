@@ -1,3 +1,2 @@
-// من Supabase: Project Settings ثم API
-const SUPABASE_URL = "https://XXXX.supabase.co";
-const SUPABASE_KEY = "ضع مفتاح anon هنا"; // لا تضع مفتاح service_role أبداً
+const SUPABASE_URL = "https://fwnrnniawdskffuetxjm.supabase.co";
+const SUPABASE_KEY = "sb_publishable_CcFzJ_PmCJ3AlA4eybqmrg_pRGzaBOL";

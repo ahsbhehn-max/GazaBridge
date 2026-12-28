@@ -20,7 +20,7 @@ async function route(){
  const dark=document.documentElement.dataset.theme=="dark";
  $("nav").innerHTML=`<button class="icon" id="th" title="${dark?"الوضع النهاري":"الوضع الليلي"}">${dark?"☀️":"🌙"}</button><select id="lg" aria-label="Language">${Object.keys(T).map(k=>`<option value="${k}" ${k==lang?"selected":""}>${k.toUpperCase()}</option>`).join("")}</select>${admin?`<a class="btn icon" href="#admin" title="${t("adm")}">⚙️</a>`:""}${user?`<button class="icon" id="out" title="${t("out")}">⏻</button>`:`<a class="btn" href="#login">${t("login")}</a>`}`;
  $("th").onclick=()=>{document.documentElement.dataset.theme=dark?"light":"dark";try{localStorage.setItem("theme",dark?"light":"dark")}catch(x){};say(dark?"الوضع النهاري":"الوضع الليلي");route()};
- $("lg").onchange=e=>{lang=e.target.value;try{localStorage.setItem("lang",lang)}catch(x){};say(dark?"الوضع النهاري":"الوضع الليلي");route()};
+ $("lg").onchange=e=>{lang=e.target.value;try{localStorage.setItem("lang",lang)}catch(x){};route()};
  if(user) $("out").onclick=async()=>{await db.auth.signOut();location.hash="";route()};
  const s = ok(await db.from("settings").select().single());
  $("foot").innerHTML=(s.phone||s.wallet||s.link)?`<b>${t("support")}</b><p>${esc(s.phone)}</p><code>${esc(s.wallet)}</code>${s.link.startsWith("https://")?`<a href="${esc(s.link)}" target="_blank" rel="noopener">${esc(s.link)}</a>`:""}`:"";
